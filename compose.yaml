@@ -1,0 +1,14 @@
+services:
+  backend:
+    build: ./backend
+    container_name: stress-backend
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: stress-frontend
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
