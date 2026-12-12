@@ -1,0 +1,67 @@
+﻿================================================================================
+IMPLEMENTED NOVELTY DOCUMENTATION
+Project: Explainable HRV-Based Stress Detection & Severity Assessment System
+Author: Laiba Babar (Roll No. 232030, BSSE-7-B)
+Repository: https://github.com/laibababar183/stress-detection-ml
+================================================================================
+
+1. OVERVIEW OF IMPLEMENTED NOVELTY
+While conventional machine learning prototypes only output a categorical stress
+label ("no stress", "interruption", or "time pressure"), they lack interpretability
+and actionable clinical/wellness feedback. To address this limitation, two major
+novel enhancements were engineered and integrated into the full-stack Flask +
+Angular 19 system:
+
+   (A) Real-Time Explainable AI (XAI) Feature Attribution Engine
+   (B) Continuous Stress Severity Index (0-100) & Automated Recommendation Module
+
+--------------------------------------------------------------------------------
+2. TECHNICAL DETAILS OF NOVELTY COMPONENTS
+--------------------------------------------------------------------------------
+
+A. Explainable AI (XAI) - Feature Attribution (`backend/app.py`)
+   - Problem: Black-box predictions do not tell the user which physiological HRV
+     biomarker triggered the predicted stress state.
+   - Implementation:
+     * Extracts learned Gini feature importances (`feature_importances_`) from
+       the deployed Decision Tree Classifier pipeline.
+     * Computes relative deviation of each input biomarker (Mean RR, SDRR, RMSSD)
+       against normal resting physiological baselines (850 ms, 75 ms, 55 ms).
+     * Normalizes the weighted attribution scores into percentage contributions
+       summing to 100%, identifying the primary physiological trigger for each
+       individual prediction.
+
+B. Continuous Stress Severity Index (0-100) & Recommendation Engine
+   - Problem: Discrete class labels fail to capture transition intensity between
+     relaxed, cognitively loaded, and acutely stressed states.
+   - Implementation:
+     * Calculates a probability-weighted continuous Stress Severity Score (0-100)
+       using class probabilities (`predict_proba`) mapped to severity anchors:
+       No Stress = 10, Interruption = 60, Time Pressure = 95.
+     * Categorizes severity into three interpretable bands:
+       - Low (Relaxed Baseline): < 35
+       - Moderate (Cognitive Load): 35 - 69.9
+       - High (Acute Stress): >= 70
+     * Generates targeted, context-aware behavioral interventions (e.g., 4-7-8
+       box breathing for acute time pressure, notification muting for cognitive
+       interruption, or posture/hydration maintenance for baseline states).
+
+C. Interactive Dark-Theme Explainability Dashboard (`frontend/src/app/`)
+   - Upgraded the Angular 19 standalone UI with a high-contrast dark theme
+     displaying:
+     * Predicted Stress Class & Class Probability Pills
+     * Glowing Severity Score Badge (0-100 scale + severity band)
+     * Explainable AI Attribution Card listing per-feature impact percentages
+     * Recommended Action Card for immediate stress mitigation
+
+--------------------------------------------------------------------------------
+3. MODIFIED / ADDED FILES
+--------------------------------------------------------------------------------
+- backend/app.py                        (Added XAI attribution, severity scoring,
+                                         recommendation engine, CORS & 0.0.0.0)
+- frontend/src/app/prediction.service.ts (Extended TypeScript response interface)
+- frontend/src/app/app.html             (Added XAI, severity badge, advice UI)
+- frontend/src/app/app.css              (Implemented sleek dark theme styling)
+- frontend/src/styles.css               (Configured global dark canvas)
+- novelty_explanation.txt               (This technical novelty documentation)
+================================================================================

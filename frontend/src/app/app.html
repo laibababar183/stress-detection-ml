@@ -1,7 +1,7 @@
-<main class="shell">
+﻿<main class="shell">
   <header>
     <h1>Stress Detection Dashboard</h1>
-    <p>Teaching prototype • HRV features → stress condition</p>
+    <p>Explainable HRV Stress Classification &bull; Severity Scoring &amp; Guidance</p>
   </header>
 
   @if (deployedStatic) {
@@ -22,7 +22,7 @@
       }
     </div>
     <button type="submit" [disabled]="loading() || deployedStatic">
-      {{ loading() ? 'Predicting…' : 'Run local prediction' }}
+      {{ loading() ? 'Predicting...' : 'Run local prediction' }}
     </button>
   </form>
 
@@ -32,11 +32,46 @@
 
   @if (result(); as r) {
     <section class="result">
-      <h2>Prediction result</h2>
-      <p class="pred"><strong>{{ r.prediction }}</strong></p>
-      @for (row of rows(); track row.label) {
-        <p>{{ row.label }}: {{ row.pct }}%</p>
+      <div class="result-header">
+        <div>
+          <h2>Prediction result</h2>
+          <p class="pred"><strong>{{ r.prediction }}</strong></p>
+        </div>
+        @if (r.severity_score !== undefined) {
+          <div class="severity-badge">
+            <span class="score-num">{{ r.severity_score }} / 100</span>
+            <span class="score-lbl">{{ r.severity_level }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="probs">
+        @for (row of rows(); track row.label) {
+          <p>{{ row.label }}: <strong>{{ row.pct }}%</strong></p>
+        }
+      </div>
+
+      @if (r.explanation) {
+        <div class="novelty-box">
+          <h3>Explainable AI (Feature Attribution)</h3>
+          <p>{{ r.explanation }}</p>
+          @if (r.attributions?.length) {
+            <ul>
+              @for (attr of r.attributions; track attr.feature) {
+                <li><strong>{{ attr.feature }}</strong> ({{ attr.value }} ms): {{ attr.contribution }}% impact</li>
+              }
+            </ul>
+          }
+        </div>
       }
+
+      @if (r.recommendation) {
+        <div class="advice-box">
+          <h3>Recommended Action</h3>
+          <p>{{ r.recommendation }}</p>
+        </div>
+      }
+
       <p class="disc">{{ r.disclaimer }}</p>
     </section>
   }
