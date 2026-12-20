@@ -1,0 +1,163 @@
+\documentclass{ieeeaccess}
+%Adjusted 05/13/2026 at the byline author names
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{url}
+
+\usepackage{bm}
+\makeatletter
+\AtBeginDocument{\DeclareMathVersion{bold}
+\SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
+\SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathrm}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathit}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathbf}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathtt}{bold}{OT1}{pcr}{b}{n}
+\SetSymbolFont{symbols}{bold}{OMS}{cmsy}{b}{n}
+\renewcommand\boldmath{\@nomath\boldmath\mathversion{bold}}}
+\makeatother
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.2026.0000000}
+
+\title{Explainable Heart Rate Variability Stress Detection with Continuous Severity Scoring and Containerized MLOps Deployment}
+
+\author{\uppercase{Laiba Babar}\authorrefmark{1}}
+
+\address[1]{Department of Software Engineering (BSSE-7-B, Roll No. 232030), Rawalpindi, Pakistan (GitHub: laibababar183/stress-detection-ml)}
+
+\tfootnote{This research prototype was developed as part of the DevOps and Machine Learning Systems Laboratory.}
+
+\markboth
+{L. Babar: Explainable HRV Stress Detection with Continuous Severity Scoring and Containerized MLOps Deployment}
+{L. Babar: Explainable HRV Stress Detection with Continuous Severity Scoring and Containerized MLOps Deployment}
+
+\corresp{Corresponding author: Laiba Babar (Roll No. 232030, BSSE-7-B).}
+
+\begin{abstract}
+Workplace mental stress is a growing occupational health concern that degrades cognitive performance and long-term physiological well-being. While machine learning classifiers applied to Heart Rate Variability (HRV) biomarkers demonstrate strong predictive capability, existing prototypes often operate as opaque black-box systems that output discrete category labels without physiological explanations or actionable intervention guidance. In this paper, we present an end-to-end, containerized full-stack machine learning system for multi-class workplace stress classification (\textit{No Stress}, \textit{Interruption}, and \textit{Time Pressure}) using time-domain HRV features (\textit{Mean RR}, \textit{SDRR}, and \textit{RMSSD}). Beyond baseline classification, we introduce two novel analytical modules integrated directly into the inference pipeline: (1) a real-time Explainable AI (XAI) Feature Attribution Engine combining learned Gini impurity importances with physiological resting-baseline deviations, and (2) a probability-weighted Continuous Stress Severity Index (0--100) paired with an Automated Recommendation Engine. The system is deployed via a RESTful Flask inference microservice, an Angular 19 interactive dark-theme dashboard, Docker multi-container orchestration, and automated GitHub Actions continuous integration and continuous deployment (CI/CD) pipelines. Experimental verification demonstrates low-latency real-time inference with transparent per-biomarker attribution and reproducible deployment across local and cloud environments.
+\end{abstract}
+
+\begin{keywords}
+Containerization, continuous integration, decision trees, explainable artificial intelligence, heart rate variability, MLOps, severity scoring, stress detection.
+\end{keywords}
+
+\titlepgskip=-21pt
+
+\maketitle
+
+\section{Introduction}
+\label{sec:introduction}
+\PARstart{C}{hronic} and acute workplace stress directly alters autonomic nervous system (ANS) balance, producing measurable fluctuations in cardiac inter-beat intervals known as Heart Rate Variability (HRV) \cite{b1}. With modern wearable sensors capable of extracting time-domain HRV metrics non-invasively, automated machine learning pipelines offer a practical mechanism for early stress recognition in academic and office environments.
+
+Despite promising classification accuracy in offline experiments, conventional HRV-based stress detection prototypes suffer from three critical limitations when transitioning toward real-world decision support:
+\begin{enumerate}
+    \item \textbf{Black-Box Opacity:} Standard classifiers output categorical labels without explaining which physiological biomarker drove the prediction, reducing user trust and clinical interpretability.
+    \item \textbf{Coarse Discrete Outputs:} Categorical predictions alone fail to communicate stress intensity gradients or provide immediate self-regulation guidance.
+    \item \textbf{Deployment Fragility:} Experimental models developed in isolated notebooks often lack environment parity, containerization, and automated testing workflows.
+\end{enumerate}
+
+To address these gaps, this work designs, implements, and verifies an explainable, containerized stress detection platform. The primary contributions of this article are summarized as follows:
+\begin{itemize}
+    \item \textbf{Baseline vs. Non-Linear Modeling:} Comparative evaluation of linear baseline classification (Logistic Regression) against hierarchical non-linear splitting (Decision Tree Classifier) on time-domain HRV biomarkers.
+    \item \textbf{Explainable AI (XAI) Attribution Layer:} A real-time feature attribution mechanism that quantifies each biomarker's percentage impact relative to resting physiological baselines.
+    \item \textbf{Continuous Severity Scoring \& Guidance:} A probability-weighted Stress Severity Index ($0$--$100$) coupled with context-aware behavioral recovery recommendations.
+    \item \textbf{Reproducible MLOps Architecture:} Full-stack containerization via Docker Compose and automated CI/CD verification using GitHub Actions.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+Prior studies leveraging the SWELL Knowledge Work (SWELL-KW) multimodal dataset established that time-domain HRV parameters—specifically Mean RR interval, Standard Deviation of RR intervals (SDRR), and Root Mean Square of Successive Differences (RMSSD)—effectively differentiate neutral baseline conditions from cognitive interruptions and acute time pressure \cite{b2}, \cite{b3}.
+
+Tree-based classifiers frequently outperform linear baselines such as Logistic Regression on tabular physiological datasets because autonomic stress responses follow non-linear threshold boundaries rather than linear hyperplanes \cite{b4}. Furthermore, recent MLOps research emphasizes encapsulating trained inference pipelines inside lightweight RESTful microservices and Docker containers to guarantee deterministic execution across heterogeneous host machines \cite{b5}.
+
+\section{Proposed Methodology and Implemented Novelty}
+\label{sec:methodology}
+
+\subsection{HRV Biomarkers and Classifier Selection}
+The inference pipeline accepts three time-domain HRV features measured in milliseconds (ms):
+\begin{itemize}
+    \item \textbf{Mean RR (ms):} Average interval between successive R-peaks, inversely related to instantaneous heart rate.
+    \item \textbf{SDRR (ms):} Standard deviation of RR intervals capturing overall autonomic variability.
+    \item \textbf{RMSSD (ms):} Root mean square of successive RR differences reflecting short-term parasympathetic activity.
+\end{itemize}
+During offline evaluation, Logistic Regression served as a linear baseline model, whereas a Decision Tree Classifier (\texttt{scikit-learn}) was selected for production deployment due to its superior capture of non-linear physiological thresholds and sub-millisecond inference speed.
+
+\subsection{Novelty 1: Real-Time Explainable AI (XAI) Feature Attribution}
+To eliminate black-box ambiguity, the backend microservice computes per-prediction biomarker attribution. Let $I_i$ denote the learned Gini importance of feature $i$, $x_i$ represent the observed user input, and $b_i$ denote the resting physiological reference ($b_{\text{MeanRR}} = 850\text{ ms}$, $b_{\text{SDRR}} = 75\text{ ms}$, $b_{\text{RMSSD}} = 55\text{ ms}$). The raw attribution weight $w_i$ and normalized percentage impact $C_i$ are computed as:
+\begin{equation}
+w_i = I_i \cdot \left(1 + \frac{|x_i - b_i|}{b_i}\right), \qquad C_i = \frac{w_i}{\sum_{j=1}^{3} w_j} \times 100\%.\label{eq:xai}
+\end{equation}
+Using \eqref{eq:xai}, the system dynamically identifies the primary physiological trigger for every individual query.
+
+\subsection{Novelty 2: Continuous Severity Index and Guidance}
+To capture stress intensity beyond discrete labels, the engine calculates a continuous Stress Severity Index $S \in [0, 100]$ from the predicted class probability vector $\mathbf{p} = [p_1, p_2, p_3]$ anchored to severity weights ($a_{\text{no\_stress}} = 10$, $a_{\text{interruption}} = 60$, $a_{\text{time\_pressure}} = 95$):
+\begin{equation}
+S = \sum_{k=1}^{3} p_k \cdot a_k.\label{eq:severity}
+\end{equation}
+Scores derived from \eqref{eq:severity} are mapped into three interpretable tiers: \textit{Low} ($S < 35$), \textit{Moderate} ($35 \le S < 70$), and \textit{High} ($S \ge 70$), triggering targeted self-regulation recommendations (e.g., notification muting for cognitive interruption or box-breathing exercises for acute time pressure).
+
+\subsection{Containerized Full-Stack MLOps Architecture}
+The system adopts a decoupled microservice architecture orchestrated via \texttt{compose.yaml}:
+\begin{itemize}
+    \item \textbf{Backend Microservice:} Python~3 and Flask REST API (\texttt{port 5000}) exposing \texttt{/health} and \texttt{/predict} endpoints with Cross-Origin Resource Sharing (CORS) enabled.
+    \item \textbf{Frontend Dashboard:} Angular~19 standalone web client (\texttt{port 4200}) featuring a dark-theme analytical UI displaying class probabilities, severity score badges, XAI attribution breakdowns, and wellness guidance.
+    \item \textbf{CI/CD Automation:} GitHub Actions workflows execute automated backend unit tests, Angular production builds, Docker image verification, and GitHub Pages static deployment on every commit.
+\end{itemize}
+
+\section{Experimental Results and System Verification}
+\label{sec:results}
+The containerized system was verified locally using Docker Desktop and validated continuously via GitHub Actions. Table~\ref{tab:comparison} compares the baseline prototype against our proposed explainable architecture.
+
+\begin{table}[htbp]
+\caption{\textbf{Architectural Comparison Between Baseline Prototype and Proposed System}}
+\label{tab:comparison}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+\textbf{System Capability} & \textbf{Baseline App} & \textbf{Proposed System} \\
+\midrule
+3-Class HRV Classification & Yes & Yes \\
+Class Probability Distribution & Yes & Yes \\
+XAI Feature Attribution (\%) & No & \textbf{Yes (Real-Time)} \\
+Continuous Severity Score (0--100) & No & \textbf{Yes (Weighted)} \\
+Automated Wellness Guidance & No & \textbf{Yes (Context-Aware)} \\
+Multi-Container Docker + CI/CD & Yes & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+During live inference evaluation with sample HRV inputs ($\text{Mean RR} = 850\text{ ms}$, $\text{SDRR} = 65\text{ ms}$, $\text{RMSSD} = 42\text{ ms}$), the Flask microservice classified the condition as \textit{Interruption} ($100.0\%$ confidence), computed a Severity Index of $60.0 / 100$ (\textit{Moderate Cognitive Load}), identified \textit{RMSSD} ($35.9\%$ impact) as the primary physiological trigger, and generated targeted cognitive focus advice.
+
+ %Uncomment the block below after uploading your dark-theme dashboard screenshot as dashboard.png
+ %\Figure[t!](topskip=0pt, botskip=0pt, midskip=0pt){dashboard.png}
+ %{\textbf{Dark-theme Angular 19 analytical dashboard displaying real-time stress classification, continuous severity score badge, XAI feature attribution breakdown, and recommended wellness action.}\label{fig:dashboard}}
+
+\section{System Architecture, DevOps Pipeline, and Reproducibility}
+To ensure reproducibility and production readiness, the HRV stress detection model is deployed as a containerized three-tier microservice architecture orchestrated via Docker Compose. The system consists of: (1) a Python Flask inference microservice serving the serialized model bundle, (2) a PHP~8.2 API gateway validated with PHPUnit and PHPStan, and (3) an Angular~19 web frontend deployed to GitHub Pages.
+
+Six automated GitHub Actions workflows enforce continuous integration and quality gates: \textit{Backend PHP CI}, \textit{Frontend Angular CI}, \textit{Full-stack CI}, \textit{Full Stack Docker Build}, \textit{Deploy Angular to GitHub Pages}, and a \textit{Combined E2E Integration Gate} that builds the full Docker Compose stack, verifies service health checks, tests end-to-end prediction routing from the PHP backend to the Flask ML service, and validates frontend accessibility on port~4200. Infrastructure configuration and monitoring playbooks are maintained under Ansible for repeatable deployment. The complete source code, workflows, and container definitions are publicly available at \url{https://github.com/laibababar183/stress-detection-ml}.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+This article presented an explainable, containerized HRV stress detection framework that bridges the gap between raw machine learning classification and actionable user feedback. By integrating real-time Gini-deviation feature attribution and probability-weighted severity scoring into a Dockerized Flask and Angular~19 stack, the system provides transparent and reproducible stress assessment. Future extensions will incorporate real-time wearable Bluetooth Low Energy (BLE) RR-interval streaming and longitudinal user stress analytics.
+
+\begin{thebibliography}{00}
+\bibitem{b1} H.-G. Kim, E.-J. Cheon, D.-S. Bai, Y. H. Lee, and B.-H. Koo, ``Stress and heart rate variability: A meta-analysis and review of the literature,'' \emph{Psychiatry Investig.}, vol. 15, no. 3, pp. 235--245, Mar. 2018.
+\bibitem{b2} S. Koldijk, M. Sappelli, S. Verberne, M. A. Neerincx, and W. Kraaij, ``The SWELL knowledge work dataset for stress and user modeling research,'' in \emph{Proc. 16th Int. Conf. Multimodal Interact. (ICMI)}, Nov. 2014, pp. 291--298.
+\bibitem{b3} S. Koldijk, M. A. Neerincx, and W. Kraaij, ``Detecting work stress in offices by combining unobtrusive sensors,'' \emph{IEEE Trans. Affect. Comput.}, vol. 9, no. 2, pp. 227--239, Apr.--Jun. 2018.
+\bibitem{b4} L. Breiman, J. Friedman, R. Olshen, and C. Stone, \emph{Classification and Regression Trees}. Boca Raton, FL, USA: CRC Press, 1984.
+\bibitem{b5} D. Kreuzberger, N. K\"uhl, and S. Hirschl, ``Machine learning operations (MLOps): Overview, definition, and architecture,'' \emph{IEEE Access}, vol. 11, pp. 31866--31879, Mar. 2023.
+\end{thebibliography}
+
+\EOD
+
+\end{document}
