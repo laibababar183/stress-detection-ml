@@ -1,4 +1,4 @@
-﻿name: Frontend Angular CI
+name: Frontend Angular CI
 
 on:
   push:

@@ -1,4 +1,4 @@
-﻿services:
+services:
   ml-service:
     build:
       context: ./ml-service

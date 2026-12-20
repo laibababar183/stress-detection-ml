@@ -1,4 +1,4 @@
-﻿---
+---
 - name: Install and verify monitoring tools across all running containers
   hosts: docker_containers
   gather_facts: false

@@ -1,4 +1,4 @@
-﻿name: Combined E2E Integration Gate
+name: Combined E2E Integration Gate
 
 on:
   push:
