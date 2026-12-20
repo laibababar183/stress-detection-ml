@@ -1,14 +1,46 @@
-services:
-  backend:
-    build: ./backend
-    container_name: stress-backend
+﻿services:
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    image: stress-ml-service:v1.0.0
+    container_name: stress-ml-service
+    restart: unless-stopped
     ports:
-      - "5000:5000"
+      - "${ML_SERVICE_PORT:-5000}:5000"
+    networks:
+      - stress-net
+
+  backend-php:
+    build:
+      context: ./backend-php
+      dockerfile: Dockerfile
+    image: stress-backend-php:v1.0.0
+    container_name: stress-backend-php
+    restart: unless-stopped
+    environment:
+      - ML_SERVICE_URL=${ML_SERVICE_URL:-http://ml-service:5000}
+    ports:
+      - "${PHP_BACKEND_PORT:-8080}:8080"
+    depends_on:
+      - ml-service
+    networks:
+      - stress-net
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: stress-frontend:v1.0.0
     container_name: stress-frontend
+    restart: unless-stopped
     ports:
-      - "4200:4200"
+      - "${FRONTEND_PORT:-4200}:80"
     depends_on:
-      - backend
+      - backend-php
+    networks:
+      - stress-net
+
+networks:
+  stress-net:
+    driver: bridge

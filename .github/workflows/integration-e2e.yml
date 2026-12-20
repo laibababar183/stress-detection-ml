@@ -1,0 +1,46 @@
+﻿name: Combined E2E Integration Gate
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  e2e-gate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup environment file
+        run: cp .env.example .env
+
+      - name: Build and start full Docker Compose stack
+        run: docker compose up -d --build
+
+      - name: Wait for services to initialize
+        run: sleep 15 && docker compose ps
+
+      - name: Test ML Service Health
+        run: curl -sf http://localhost:5000/health || exit 1
+
+      - name: Test PHP Backend Health
+        run: curl -sf http://localhost:8080/health || exit 1
+
+      - name: Test E2E Prediction via PHP Backend -> ML Service
+        run: |
+          RESPONSE=$(curl -sf -X POST http://localhost:8080/predict \
+            -H "Content-Type: application/json" \
+            -d '{"MEAN_RR":850,"SDRR":65,"RMSSD":42}')
+          echo "E2E Response: $RESPONSE"
+          echo "$RESPONSE" | grep -q "backend-php"
+
+      - name: Test Frontend Accessibility
+        run: curl -sf http://localhost:4200 > /dev/null || exit 1
+
+      - name: Tear down stack
+        if: always()
+        run: docker compose down -v

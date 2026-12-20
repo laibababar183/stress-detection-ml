@@ -1,0 +1,23 @@
+﻿---
+- name: Install and verify monitoring tools across all running containers
+  hosts: docker_containers
+  gather_facts: false
+
+  tasks:
+    - name: Update package cache (Debian/Ubuntu/Alpine safe)
+      raw: |
+        if command -v apt-get >/dev/null 2>&1; then
+          apt-get update -y && apt-get install -y curl htop
+        elif command -v apk >/dev/null 2>&1; then
+          apk update && apk add curl htop
+        fi
+      changed_when: false
+
+    - name: Verify curl installation
+      raw: curl --version | head -n 1
+      register: curl_check
+      changed_when: false
+
+    - name: Display verification output
+      debug:
+        msg: "{{ inventory_hostname }} -> {{ curl_check.stdout | trim }}"
