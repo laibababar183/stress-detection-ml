@@ -1,36 +1,33 @@
-# Stress Detection ML App (HRV → Flask → Angular → GitHub CI/CD)
+# HRV Stress Detection ML System (Full-Stack DevOps Project)
 
-## Problem
-3-class classification of stress condition (no stress / interruption / time pressure)
-from heart-rate-variability features.
+**Author:** Laiba Babar (Roll No. 232030, BSSE-7-B)  
+**Repository:** [laibababar183/stress-detection-ml](https://github.com/laibababar183/stress-detection-ml)  
+**Live Frontend (GitHub Pages):** https://laibababar183.github.io/stress-detection-ml/
 
-## Model
-- Dataset: train.csv + test.csv (410,322 rows), target `condition`
-- Input features (in order): MEAN_RR, SDRR, RMSSD
-- Pipeline: StandardScaler + DecisionTreeClassifier (max_depth=12), 80/20 stratified split
-- Results: Accuracy 0.9011, Precision 0.9005, Recall 0.9011, F1 0.9004
-- Linear Regression was compared (F1 0.41) but rejected for classification.
+## CI/CD Pipelines Status
 
-## Versions
-Python 3.12, Node (see docs/environment.txt), Angular CLI.
+![Combined E2E Integration Gate](https://github.com/laibababar183/stress-detection-ml/actions/workflows/integration-e2e.yml/badge.svg)
+![Full Stack Docker Build](https://github.com/laibababar183/stress-detection-ml/actions/workflows/docker-build.yml/badge.svg)
+![Full-stack CI](https://github.com/laibababar183/stress-detection-ml/actions/workflows/ci.yml/badge.svg)
+![Backend PHP CI](https://github.com/laibababar183/stress-detection-ml/actions/workflows/backend-ci.yml/badge.svg)
+![Frontend Angular CI](https://github.com/laibababar183/stress-detection-ml/actions/workflows/frontend-ci.yml/badge.svg)
+![Deploy Angular to GitHub Pages](https://github.com/laibababar183/stress-detection-ml/actions/workflows/pages.yml/badge.svg)
 
-## Setup
-    py -3.12 -m venv .venv
-    .\.venv\Scripts\Activate.ps1
-    python -m pip install -r backend/requirements.txt
-    python notebooks/train_export.py   (needs notebooks/train.csv and test.csv)
+## System Architecture
 
-## Run locally
-Terminal 1: `python backend\app.py`
-Terminal 2: `cd frontend` then `ng serve --open --proxy-config proxy.conf.json`
+A containerized three-tier microservice architecture for Heart Rate Variability (HRV) stress detection:
 
-## Tests
-    python -m pytest -q backend\tests
+1. **Frontend (`frontend/`)**: Angular 19 web application (Port `4200`), automatically deployed to GitHub Pages.
+2. **Backend API (`backend-php/`)**: PHP 8.2 REST gateway with Composer, PHPUnit, and PHPStan (Port `8080`).
+3. **ML Microservice (`app.py` / `backend/`)**: Flask inference service serving the trained ML model (`model_bundle.joblib`).
+4. **Orchestration & Automation**: Docker Compose multi-container setup with semantic tagging (`v1.0.0`) and Ansible playbooks (`ansible/`).
 
-## Links
-- GitHub: https://github.com/laibababar183/stress-detection-ml
-- Pages (static demo): https://laibababar183.github.io/stress-detection-ml/
+## Quick Start (Docker Compose)
 
-## Limitations
-GitHub Pages hosts only the static Angular UI. Predictions need Flask running locally.
-Research/teaching prototype, not a medical or clinical diagnosis.
+```bash
+# Clone the repository
+git clone [https://github.com/laibababar183/stress-detection-ml.git](https://github.com/laibababar183/stress-detection-ml.git)
+cd stress-detection-ml
+
+# Build and start all services
+docker compose up -d --build
